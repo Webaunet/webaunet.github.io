@@ -327,3 +327,21 @@ body.wide .sheet{border-radius:28px;bottom:24px}
  .irow{padding:5px 0}
  .box{display:none}
 }
+/* v2.1 */
+.cookmain{flex:1;display:flex;min-height:0}
+.cookmain .cookbody{flex:1}
+.cookside{width:340px;flex:none;padding:34px 28px 20px 0;overflow:auto}
+.cookside h3{font-size:18px;margin:0 0 6px}
+.cookside .irow{padding:9px 0}
+.irow.hot{background:var(--acc-s);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px;border-color:transparent}
+body.wide .cook{max-width:1180px}
+body.wide .big{font-size:clamp(30px,3.2vw,40px)}
+body.wide .cookbody{padding:48px 48px 24px}
+body.wide .cooknav{max-width:760px;width:100%;margin:0 auto}
+.cooked{display:block;margin-top:6px;color:var(--ok-t);font-weight:600}
+.nag{display:flex;align-items:center;gap:10px;background:#FBF0D9;color:#6B4E0E;border-radius:16px;padding:10px 6px 10px 14px;font-size:14px;margin-top:14px}
+.nag>span{flex:1;line-height:1.35}
+.nag .link{white-space:nowrap}
+.fsug{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.fsug .chip{height:34px;padding:0 12px;font-size:13px}
+body.wide .forthis{display:none}

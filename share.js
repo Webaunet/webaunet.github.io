@@ -33,7 +33,7 @@ async function image(r){
   try{await document.fonts.ready}catch(e){}
   const W=1080,P=72,k=factor(r);const c=document.createElement('canvas');const ctx=c.getContext('2d');
   const HD="800 64px 'Plus Jakarta Sans', system-ui, sans-serif",H2="700 38px 'Plus Jakarta Sans', system-ui, sans-serif",TX="400 34px Inter, system-ui, sans-serif",TB="700 34px Inter, system-ui, sans-serif",SM="500 28px Inter, system-ui, sans-serif";
-  let img=null;if(r.img){img=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=URL.createObjectURL(r.img)})}
+  let img=null;if(r.img){const u=URL.createObjectURL(r.img);img=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});setTimeout(()=>URL.revokeObjectURL(u),1000)}
   // mesure
   const blocks=[];ctx.font=HD;const tl=wrap(ctx,r.title,W-2*P);
   const metaS=[catS(r.cat),fmtDur(total(r)),+r.serv?`${Math.round(r.serv*k)} pers.`:'',DIFF[r.diff]].filter(Boolean).join('  ·  ');
@@ -72,11 +72,12 @@ window.SHARE={
     $('#s1',w).onclick=()=>{closeSheet();shareText(r.title,recipeText(r))};
     $('#s2',w).onclick=()=>{closeSheet();shareLink(r)};
     $('#s3',w).onclick=()=>{closeSheet();toast('Création de l\'image…');image(r)};
-    $('#s4',w).onclick=()=>{closeSheet(true);setTimeout(()=>window.print(),150)};
+    $('#s4',w).onclick=()=>{closeSheet();setTimeout(()=>window.print(),300)};
   },
   view(code){
     setTimeout(async()=>{let o;try{o=await unpack(code)}catch(e){$('#app').innerHTML=`<div class="shared"><h1>Lien abîmé</h1><p>Ce lien de recette est incomplet.</p><a class="btn1" href="#/">Ouvrir Mes recettes</a></div>`;return}
       const r=normRecipe({title:o.t,cat:o.c,prep:o.p,cook:o.k,rest:o.e,serv:o.s,diff:o.d,cost:o.o,ings:(o.i||[]).map(parseIng),steps:o.x||[],note:o.n,src:o.u,tags:o.g});
+      if(!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(o.m||''))o.m='';
       window._shared={r,m:o.m};
       $('#app').innerHTML=`<div class="shared"><div class="banner">${ic('book',20)}<span style="flex:1">Recette partagée avec <b>Mes recettes</b></span><button class="btn1 sm" data-act="saveShared">Ajouter à mes recettes</button></div>${o.m?`<img src="${o.m}" alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:22px;margin-bottom:18px">`:''}${kicker(r)?`<span class="kicker">${kicker(r)}</span>`:''}<h1 class="rt">${esc(r.title)}</h1><div style="margin-top:16px">${tiles(r)}</div><h2 style="font-size:19px;margin:24px 0 6px">Ingrédients${+r.serv?` <span class="sub">· ${r.serv} pers.</span>`:''}</h2>${r.ings.map(g=>g.h?`<div class="ih">${esc(g.name)}</div>`:(()=>{const p=ingParts(g);return `<div class="irow" style="cursor:default">${p.qty?`<span class="q">${esc(p.qty)}</span>`:''}<span class="n">${esc(p.name)}</span></div>`})()).join('')}<h2 style="font-size:19px;margin:28px 0 14px">Préparation</h2><ol class="slist">${r.steps.map((s,i)=>`<li><span class="num">${i+1}</span><p>${esc(s)}</p></li>`).join('')}</ol>${r.note?`<div class="note" style="margin-top:22px"><h3>Notes</h3>${esc(r.note)}</div>`:''}${r.src?`<p class="sub" style="margin-top:16px">Source : ${esc(r.src)}</p>`:''}</div>`;
       document.title=r.title+' · Mes recettes';

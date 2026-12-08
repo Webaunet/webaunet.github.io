@@ -1,17 +1,19 @@
 'use strict';
 /* ===== Import : lien web, photo / PDF, dictée, texte collé ===== */
 (function(){
-const PROXIES=[u=>u,u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)];
+// accès testés le 08/12/2026 : direct (rarement autorisé), lecteur Jina (renvoie le HTML complet), allorigins (lent) ; images : wsrv.nl
+const PROXIES=[u=>[u],u=>['https://r.jina.ai/'+u,{headers:{'X-Return-Format':'html'}}],u=>['https://api.allorigins.win/raw?url='+encodeURIComponent(u)]];
+const IMG_PROXIES=[u=>[u],u=>['https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=1200&output=jpg'],u=>['https://api.allorigins.win/raw?url='+encodeURIComponent(u)]];
 let cancelled=false;
 function busy(msg,sub){const w=$('.sheetwrap .busy');if(w){$('.bm',w).textContent=msg;$('.bs',w).textContent=sub||'';return}
   cancelled=false;sheet(`<div class="busy"><div class="spin"></div><b class="bm">${esc(msg)}</b><span class="bs sub">${esc(sub||'')}</span><button class="btn2 sm" id="bcancel">Annuler</button></div>`);$('#bcancel').onclick=()=>{cancelled=true;closeSheet()}}
 function fail(msg,offerPaste){sheet(`<div class="shd"><h2>Lecture impossible</h2><button class="icbtn" data-act="closeSheet" aria-label="Fermer">${ic('x',18)}</button></div><p style="margin:0;color:var(--mut)">${msg}</p>${offerPaste?`<button class="btn1 full" id="fp">${ic('text',20)}Coller le texte de la recette</button>`:''}<button class="btn2 full" id="fm">${ic('edit',20)}Saisir à la main</button>`);$('#fp')&&($('#fp').onclick=()=>IMP.paste());$('#fm').onclick=()=>{closeSheet(true);F=null;location.hash='#/new'}}
 // tous les accès en parallèle : on garde la première page qui contient une recette, sinon la plus complète
 function getText(url,asBlob){return new Promise((ok,ko)=>{
-  let left=PROXIES.length,best='',err;const ctls=[];const done=v=>{ctls.forEach(c=>c.abort());ok(v)};
+  const L=asBlob?IMG_PROXIES:PROXIES;let left=L.length,best='',err;const ctls=[];const done=v=>{ctls.forEach(c=>c.abort());ok(v)};
   const tick=setInterval(()=>{if(cancelled){clearInterval(tick);ctls.forEach(c=>c.abort());ko(new Error('annulé'))}},300);
-  for(const p of PROXIES){const c=new AbortController();ctls.push(c);const t=setTimeout(()=>c.abort(),20000);
-    fetch(p(url),{signal:c.signal,credentials:'omit'}).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);
+  for(const p of L){const c=new AbortController();ctls.push(c);const t=setTimeout(()=>c.abort(),25000);const [x,o]=p(url);
+    fetch(x,{...(o||{}),signal:c.signal,credentials:'omit'}).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);
       if(asBlob){const b=await r.blob();if(!/^image\//.test(b.type))throw new Error('pas une image');return done(b)}
       const txt=await r.text();if(/"@type"\s*:\s*\[?\s*"Recipe"|itemprop=["']?recipeIngredient/i.test(txt))return done(txt);
       if(txt.length>Math.max(best.length,800))best=txt}).catch(e=>{err=e}).finally(()=>{clearTimeout(t);if(--left===0){clearInterval(tick);best?ok(best):ko(err||new Error('réseau'))}})}

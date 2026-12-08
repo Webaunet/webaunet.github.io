@@ -47,7 +47,8 @@ function fromSchema(o,url){
   const kw=(Array.isArray(o.keywords)?o.keywords:String(o.keywords||'').split(',')).map(s=>decode(s)).filter(s=>s&&s.length<24).slice(0,5);
   let prep=isoMin(o.prepTime),cook=isoMin(o.cookTime);const tot=isoMin(o.totalTime);if(!prep&&!cook&&tot)prep=tot;
   let img=o.image;if(Array.isArray(img))img=img[0];if(img&&typeof img==='object')img=img.url||img.contentUrl;
-  return {title:decode(o.name)||'Recette importée',ingsT:ings.join('\n'),stepsT:steps.join('\n'),serv,prep,cook,rest:'',cat,tagsT:kw.join(', '),src:url,note:'',_img:img?new URL(img,url).href:''};
+  const tt=decode(o.name).replace(/\s*[:|–-]\s*(?:(?:la|notre|ma)\s+)?(?:meilleure\s+|vraie\s+)?recettes?(?:\s+(?:facile|rapide|simple|inratable|maison|traditionnelle))*\s*$/i,'');
+  return {title:tt||decode(o.name)||'Recette importée',ingsT:ings.join('\n'),stepsT:steps.join('\n'),serv,prep,cook,rest:'',cat,tagsT:kw.join(', '),src:url,note:'',_img:img?new URL(img,url).href:''};
 }
 async function attachImg(o){if(!o._img)return o;try{busy('Récupération de la photo…');const b=await getText(o._img,true);if(b&&/^image\//.test(b.type))o.img=await shrink(b,1200)}catch(e){}delete o._img;return o}
 
